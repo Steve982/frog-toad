@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Week 11: Shivers — Telegram Mini App</title>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,400&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment: #F7F2E7;
+      --parchment-deep: #EFE6D2;
+      --card-bg: #FFFDF8;
+      --forest: #3B5E42;
+      --forest-dark: #2B4731;
+      --forest-soft: #E8F1EA;
+      --sepia: #2F2A24;
+      --sepia-muted: #76685B;
+      --amber: #C88A2E;
+      --amber-light: #FDF1DC;
+      --amber-glow: rgba(200, 138, 46, 0.32);
+      --border-ink: #D8CCB6;
+      --danger: #C24136;
+      --danger-bg: #FDECEB;
+      --success: #2B7A4B;
+      --success-bg: #E6F6EC;
+      --shadow-soft: 0 6px 20px rgba(47, 42, 36, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: var(--tg-viewport-stable-height, 100vh);
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(rgba(47, 42, 36, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(59, 94, 66, 0.025) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--sepia);
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Centered Telegram Desktop & Mobile Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: var(--tg-viewport-stable-height, 100vh);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: transparent;
+    }
+
+    /* Sticky Top Header */
+    .tg-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(247, 242, 231, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--border-ink);
+      padding: 12px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .header-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .greeting-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .sdk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--parchment-deep);
+      border: 1px solid var(--border-ink);
+      color: var(--sepia-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .sdk-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .sdk-pill.connected {
+      background: var(--success-bg);
+      border-color: #B4DFC5;
+      color: var(--success);
+    }
+
+    .sdk-pill.connected .sdk-dot {
+      background: var(--success);
+    }
+
+    .app-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--sepia);
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .star-pill {
+      background: var(--amber-light);
+      border: 1.5px solid #E5C185;
+      color: #8A5812;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-pill.pop {
+      transform: scale(1.2);
+      background: #FCE3B5;
+    }
+
+    /* Main Content Area */
+    .app-main {
+      flex: 1;
+      padding: 14px 16px 96px;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #2F2A24;
+      color: #FFFDF8;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--border-ink);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 10px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--sepia-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--forest-soft);
+      border-color: #B9D3BF;
+      color: var(--forest);
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Check-in Card (Bottom of Screens) */
+    .checkin-card {
+      margin-top: 16px;
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border-ink);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .checkin-info {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--sepia-muted);
+      font-weight: 700;
+    }
+
+    .checkin-info strong {
+      display: block;
+      color: var(--sepia);
+      font-size: 13px;
+    }
+
+    .btn-checkin {
+      background: var(--forest);
+      color: #FFFDF8;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-checkin:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= SCREEN 2: SMART VOCAB CARDS ================= */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sepia-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--parchment-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-ink);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--forest) 0%, #56855F 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .vocab-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .vocab-art-box {
+      width: 100%;
+      height: 158px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #F5ECD8 0%, #EFE2C6 100%);
+      border: 1.5px solid #E2D5BE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .vocab-art-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .word-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .word-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .word-pos {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--parchment-deep);
+      color: var(--sepia);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .word-ipa {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sepia-muted);
+      margin: 3px 0 10px;
+    }
+
+    .word-def {
+      font-size: 15px;
+      line-height: 1.45;
+      margin: 0 0 10px;
+      color: var(--sepia);
+      font-weight: 600;
+    }
+
+    .story-quote {
+      background: var(--parchment);
+      border-left: 4px solid var(--amber);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 9px 12px;
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--sepia);
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .audio-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-listen {
+      background: var(--forest-soft);
+      color: var(--forest);
+      border: 1.5px solid #B9D3BF;
+    }
+
+    .btn-speak {
+      background: var(--amber);
+      color: #FFFDF8;
+      box-shadow: 0 4px 12px var(--amber-glow);
+    }
+
+    .btn-speak.recording {
+      background: #A96F1E;
+      animation: pulseGlow 0.9s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 138, 46, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(200, 138, 46, 0); }
+    }
+
+    /* Soundwave Bars */
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .wave-bars span {
+      display: block;
+      width: 3px;
+      height: 6px;
+      background: #FFFDF8;
+      border-radius: 3px;
+      animation: waveBounce 0.6s infinite ease-in-out;
+    }
+
+    .wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 16px; }
+    }
+
+    /* AI Pronunciation Coach Box */
+    .coach-box {
+      background: #F4F9F5;
+      border: 1.5px solid #B7D5BF;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .coach-box.show {
+      display: block;
+    }
+
+    .coach-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .coach-score {
+      background: var(--forest);
+      color: #FFFDF8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .coach-tip {
+      color: var(--sepia);
+      margin: 0;
+    }
+
+    /* CCQ Section */
+    .ccq-box {
+      border-top: 1.5px dashed var(--border-ink);
+      padding-top: 12px;
+    }
+
+    .ccq-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ccq-question {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sepia);
+      margin: 0 0 10px;
+    }
+
+    .ccq-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ccq-btn {
+      background: var(--parchment);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 11px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sepia);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.25;
+    }
+
+    .ccq-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      animation: pulseSuccess 0.4s ease;
+    }
+
+    .ccq-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes pulseSuccess {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .ccq-feedback {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      min-height: 18px;
+    }
+
+    .card-nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-nav-card {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-ink);
+      color: var(--sepia);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+    }
+
+    .btn-nav-card.primary {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #FFFDF8;
+    }
+
+    .btn-nav-card:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--sepia-muted);
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    /* ================= SCREEN 3: SPEED MINI-GAMES ================= */
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--parchment-deep);
+      border: 1.5px solid var(--border-ink);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .game-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sepia-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .game-tab-btn.active {
+      background: var(--forest);
+      color: #FFFDF8;
+      box-shadow: 0 2px 8px rgba(59, 94, 66, 0.25);
+    }
+
+    .game-panel {
+      display: none;
+      background: var(--card-bg);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .game-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .game-heading {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0 0 4px;
+    }
+
+    .game-desc {
+      font-size: 13px;
+      color: var(--sepia-muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--parchment);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .timer-badge {
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 8px;
+      background: var(--parchment-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      background: var(--amber);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      background: var(--forest);
+      color: #FFFDF8;
+      padding: 13px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 12px rgba(59, 94, 66, 0.22);
+    }
+
+    .btn-secondary-sm {
+      background: var(--amber-light);
+      color: #8A5812;
+      border: 1.5px solid #E5C185;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+
+    .word-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .word-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .word-slip {
+      background: var(--parchment);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+      padding: 12px 6px;
+      text-align: center;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sepia);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .word-slip.flash-preview {
+      cursor: default;
+      background: #FFF9EB;
+      border-style: dashed;
+      border-color: var(--amber);
+    }
+
+    .word-slip.found-good {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .word-slip.found-bad {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+      text-decoration: line-through;
+      animation: shake 0.35s ease;
+    }
+
+    .word-slip.rogue-caught {
+      background: linear-gradient(135deg, #FDF1DC 0%, #F8D8A3 100%);
+      border-color: var(--amber);
+      color: #8A5812;
+      box-shadow: 0 0 12px var(--amber-glow);
+      animation: pulseSuccess 0.4s ease;
+    }
+
+    .word-slip.shake-only {
+      animation: shake 0.35s ease;
+    }
+
+    .victory-banner {
+      background: linear-gradient(135deg, #E8F4EC 0%, #FDF2DF 100%);
+      border: 2px solid var(--forest);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin-top: 12px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .victory-banner.show {
+      display: block;
+    }
+
+    .victory-banner h4 {
+      font-family: 'Lora', Georgia, serif;
+      margin: 0 0 4px;
+      color: var(--forest);
+      font-size: 17px;
+    }
+
+    .victory-banner p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sepia);
+    }
+
+    /* Story Scramble Strips */
+    .scramble-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .story-strip {
+      background: #FFF9EC;
+      border: 1.5px solid var(--border-ink);
+      border-left: 5px solid var(--sepia-muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .story-strip.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+      box-shadow: 0 8px 18px rgba(47, 42, 36, 0.16);
+    }
+
+    .story-strip.drag-over {
+      border-color: var(--amber);
+      background: var(--amber-light);
+    }
+
+    .story-strip.slot-correct {
+      border-left-color: var(--success);
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .story-strip.slot-wrong {
+      border-left-color: var(--amber);
+      border-color: var(--amber);
+      background: var(--amber-light);
+    }
+
+    .strip-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--parchment-deep);
+      color: var(--sepia);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .strip-text {
+      flex: 1;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--sepia);
+    }
+
+    .strip-arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .arrow-btn {
+      width: 30px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-ink);
+      background: var(--card-bg);
+      color: var(--sepia);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arrow-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .scramble-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" role="application" aria-label="Week 11: Shivers Telegram Mini App">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- Header Bar -->
+    <header class="tg-header">
+      <div class="header-left">
+        <div class="header-top-meta">
+          <span id="greetingText" class="greeting-text">Hi, Reader!</span>
+          <span id="sdkPill" class="sdk-pill">
+            <span class="sdk-dot"></span>
+            <span id="sdkLabel">Browser Preview</span>
+          </span>
+        </div>
+        <h1 class="app-title">Week 11: Shivers</h1>
+      </div>
+      <div id="starPill" class="star-pill" title="Stars Earned">
+        <span>⭐</span>
+        <span id="starCount">0</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- ================= SCREEN 2: SMART VOCAB CARDS ================= -->
+      <section id="screen-vocab" class="screen active" aria-label="Smart Vocab Cards">
+        <div class="progress-header">
+          <span id="cardCounter">Card 1 of 12</span>
+          <span id="masteredCounter">CCQ Done: 0 / 12</span>
+        </div>
+        <div class="progress-track">
+          <div id="vocabProgressFill" class="progress-fill" style="width: 8.33%;"></div>
+        </div>
+
+        <article id="vocabCardEl" class="vocab-card">
+          <div id="vocabArt" class="vocab-art-box" aria-hidden="true"></div>
+
+          <div class="word-row">
+            <h2 id="wordTitle" class="word-title">howling</h2>
+            <span id="wordPos" class="word-pos">verb -ing</span>
+          </div>
+          <div id="wordIpa" class="word-ipa">/ˈhaʊ.lɪŋ/</div>
+
+          <p id="wordDef" class="word-def"></p>
+          <div id="wordQuote" class="story-quote"></div>
+
+          <!-- Audio & Voice Practice -->
+          <div class="audio-actions">
+            <button id="btnListen" class="btn btn-listen" type="button">🔊 Listen</button>
+            <button id="btnSpeak" class="btn btn-speak" type="button">🎙️ Practice Voice</button>
+          </div>
+
+          <!-- AI Pronunciation Coach Box -->
+          <div id="coachBox" class="coach-box">
+            <div class="coach-header">
+              <span>🐸 AI Pronunciation Coach</span>
+              <span id="coachScore" class="coach-score">95%</span>
+            </div>
+            <p id="coachTip" class="coach-tip"></p>
+          </div>
+
+          <!-- Interactive CCQ -->
+          <div class="ccq-box">
+            <div class="ccq-label">
+              <span>Quick Check (CCQ)</span>
+              <span id="ccqRewardTag">+1 ⭐</span>
+            </div>
+            <p id="ccqQuestion" class="ccq-question"></p>
+            <div id="ccqOptions" class="ccq-options"></div>
+            <div id="ccqFeedback" class="ccq-feedback"></div>
+          </div>
+        </article>
+
+        <div class="card-nav-row">
+          <button id="btnPrevCard" class="btn btn-nav-card" type="button">← Previous</button>
+          <button id="btnNextCard" class="btn btn-nav-card primary" type="button">Next →</button>
+        </div>
+        <div class="swipe-hint">Tip: Swipe left or right on the card to flip words</div>
+
+        <!-- Check-in Box -->
+        <div class="checkin-card">
+          <div class="checkin-info">
+            <strong>Ready to check in?</strong>
+            Share your stars &amp; progress with your teacher.
+          </div>
+          <button id="btnCheckinVocab" class="btn-checkin" type="button">Send Check-in to Bot</button>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN 3: SPEED MINI-GAMES ================= -->
+      <section id="screen-games" class="screen" aria-label="Speed Mini-Games">
+        <div class="game-tabs" role="tablist">
+          <button class="game-tab-btn active" data-game="quickflash" role="tab" aria-selected="true">Quick Flash</button>
+          <button class="game-tab-btn" data-game="rogue" role="tab" aria-selected="false">Rogue Words</button>
+          <button class="game-tab-btn" data-game="scramble" role="tab" aria-selected="false">Story Scramble</button>
+        </div>
+
+        <!-- GAME 1: QUICK FLASH (Watkins 4.7) -->
+        <div id="game-quickflash" class="game-panel active">
+          <h2 class="game-heading">Quick Flash (Watkins 4.7)</h2>
+          <p class="game-desc">Look fast for 5 seconds! Then tap all <strong>12 story words</strong> and avoid the 3 distractors.</p>
+
+          <div id="qfIntro">
+            <button id="btnStartQF" class="btn btn-primary-full" type="button">⚡ Start 5-Second Flash!</button>
+          </div>
+
+          <div id="qfPlayArea" style="display:none;">
+            <div class="status-bar">
+              <span id="qfStatusText">Memorize the words!</span>
+              <button id="btnPeekQF" class="btn btn-secondary-sm" type="button" style="display:none;">👀 Peek (3s)</button>
+              <span id="qfTimerLabel" class="timer-badge">⏱️ 5.0s</span>
+            </div>
+            <div id="qfCountdownTrack" class="countdown-track">
+              <div id="qfCountdownFill" class="countdown-fill"></div>
+            </div>
+            <div id="qfGrid" class="word-grid-3"></div>
+            <div id="qfVictory" class="victory-banner">
+              <h4>🎉 Amazing Memory!</h4>
+              <p>You found all 12 story words from "Shivers"! (+5 ⭐)</p>
+              <button id="btnReplayQF" class="btn btn-secondary-sm" type="button">Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME 2: ROGUE WORDS SPEED HUNT (Watkins 4.5) -->
+        <div id="game-rogue" class="game-panel">
+          <h2 class="game-heading">Rogue Words Speed Hunt</h2>
+          <p class="game-desc">14 words are from <em>Shivers</em>, and <strong>6 are funny made-up rogue words</strong>. Tap all 6 before time runs out!</p>
+
+          <div id="rwIntro">
+            <button id="btnStartRW" class="btn btn-primary-full" type="button">🔥 Start 60-Second Hunt!</button>
+          </div>
+
+          <div id="rwPlayArea" style="display:none;">
+            <div class="status-bar">
+              <span id="rwCaughtLabel">Caught: 0 / 6</span>
+              <span id="rwTimerLabel" class="timer-badge">⏱️ 60s</span>
+            </div>
+            <div id="rwGrid" class="word-grid-2"></div>
+            <div id="rwVictory" class="victory-banner">
+              <h4 id="rwVictoryTitle">🔥 All 6 Rogue Words Caught!</h4>
+              <p id="rwVictoryMsg"></p>
+              <button id="btnReplayRW" class="btn btn-secondary-sm" type="button">Play Again (Reshuffle)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME 3: STORY SCRAMBLE (Watkins 7.3) -->
+        <div id="game-scramble" class="game-panel">
+          <h2 class="game-heading">Story Scramble</h2>
+          <p class="game-desc">Put the 5 story parts from <em>Shivers</em> back in order (1–5). Drag strips on Desktop or tap ↑ ↓ on Mobile.</p>
+
+          <div id="scrambleList" class="scramble-list"></div>
+
+          <div class="scramble-actions">
+            <button id="btnCheckScramble" class="btn btn-primary-full" type="button">✅ Check Order</button>
+            <button id="btnShuffleScramble" class="btn btn-nav-card" type="button">🔀 Shuffle</button>
+          </div>
+
+          <div id="scrambleVictory" class="victory-banner">
+            <h4>📖 Story Rebuilt!</h4>
+            <p>All 5 parts of "Shivers" are in the exact right order! (+5 ⭐)</p>
+          </div>
+        </div>
+
+        <!-- Check-in Box -->
+        <div class="checkin-card">
+          <div class="checkin-info">
+            <strong>Finished practicing?</strong>
+            Send your Week 11 badge to your Telegram Bot.
+          </div>
+          <button id="btnCheckinGames" class="btn-checkin" type="button">Send Check-in to Bot</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button id="navVocab" class="nav-btn active" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>Vocab Cards</span>
+      </button>
+      <button id="navGames" class="nav-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="4" />
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
+        </svg>
+        <span>Mini-Games</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* ================================================================
+       1. TELEGRAM MINI APP SDK & STORAGE ADAPTER
+       ================================================================ */
+    const STORAGE_KEY = "ft_w11_shivers_progress_v1";
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const isTelegramEnv = Boolean(tg && tg.initData && tg.initData.length > 0);
+    let learnerName = "Reader";
+
+    const progressState = {
+      stars: 0,
+      ccqDone: [],       // indices 0..11
+      voiceDone: [],     // indices 0..11
+      gamesDone: {
+        quickflash: false,
+        rogue: false,
+        scramble: false
+      }
+    };
+
+    function hapticImpact(style = "light") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(style);
+        }
+      } catch (_) {}
+    }
+
+    function hapticNotify(type = "success") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred(type);
+        }
+      } catch (_) {}
+    }
+
+    function initTelegramSDK() {
+      const greetingEl = document.getElementById("greetingText");
+      const sdkPill = document.getElementById("sdkPill");
+      const sdkLabel = document.getElementById("sdkLabel");
+
+      if (isTelegramEnv) {
+        try {
+          tg.ready();
+          tg.expand();
+          tg.setHeaderColor("#F5EFE2");
+          tg.setBackgroundColor("#F5EFE2");
+        } catch (_) {}
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+          learnerName = tg.initDataUnsafe.user.first_name;
+        }
+        greetingEl.textContent = `Hi, ${learnerName}!`;
+        sdkPill.classList.add("connected");
+        sdkLabel.textContent = "Telegram Connected";
+
+        // Bind Telegram MainButton click
+        try {
+          tg.MainButton.onClick(() => sendCheckinToBot());
+        } catch (_) {}
+      } else {
+        greetingEl.textContent = "Hi, Reader!";
+        sdkLabel.textContent = "Browser Preview";
+      }
+    }
+
+    function saveProgress() {
+      const payload = JSON.stringify(progressState);
+      try {
+        if (isTelegramEnv && tg.CloudStorage) {
+          tg.CloudStorage.setItem(STORAGE_KEY, payload, () => {});
+        }
+      } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, payload);
+      } catch (_) {}
+      updateMainButtonVisibility();
+    }
+
+    function loadProgress(onLoaded) {
+      const applyData = (raw) => {
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.stars === "number") progressState.stars = parsed.stars;
+            if (Array.isArray(parsed.ccqDone)) progressState.ccqDone = parsed.ccqDone;
+            if (Array.isArray(parsed.voiceDone)) progressState.voiceDone = parsed.voiceDone;
+            if (parsed.gamesDone) {
+              progressState.gamesDone = { ...progressState.gamesDone, ...parsed.gamesDone };
+            }
+          } catch (_) {}
+        }
+        document.getElementById("starCount").textContent = progressState.stars;
+        updateMainButtonVisibility();
+        onLoaded();
+      };
+
+      if (isTelegramEnv && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.getItem(STORAGE_KEY, (err, value) => {
+            if (!err && value) {
+              applyData(value);
+            } else {
+              applyData(localStorage.getItem(STORAGE_KEY));
+            }
+          });
+          return;
+        } catch (_) {}
+      }
+      applyData(localStorage.getItem(STORAGE_KEY));
+    }
+
+    function updateMainButtonVisibility() {
+      if (!isTelegramEnv || !tg.MainButton) return;
+      const allGamesDone = progressState.gamesDone.quickflash && progressState.gamesDone.rogue && progressState.gamesDone.scramble;
+      const allCardsDone = progressState.ccqDone.length >= 12;
+      try {
+        if (allGamesDone || allCardsDone) {
+          tg.MainButton.setText(`Send Check-in (⭐ ${progressState.stars})`);
+          tg.MainButton.setParams({ color: "#3B5E42", text_color: "#FFFDF8" });
+          tg.MainButton.show();
+        } else {
+          tg.MainButton.hide();
+        }
+      } catch (_) {}
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function sendCheckinToBot() {
+      hapticNotify("success");
+      const gamesCompletedCount = Object.values(progressState.gamesDone).filter(Boolean).length;
+      const summaryObj = {
+        unit: "Week 11: Shivers",
+        learner: learnerName,
+        stars: progressState.stars,
+        ccq_completed: `${progressState.ccqDone.length}/12`,
+        voice_practiced: `${progressState.voiceDone.length}/12`,
+        games_completed: `${gamesCompletedCount}/3`,
+        timestamp: new Date().toISOString()
+      };
+
+      const formattedBadge =
+        `🐸 Week 11: "Shivers" Check-in\n` +
+        `👤 ${learnerName} | ⭐ ${progressState.stars} Stars\n` +
+        `📖 Vocab CCQs: ${progressState.ccqDone.length}/12 | 🎙️ Voice: ${progressState.voiceDone.length}/12\n` +
+        `🎮 Mini-Games: ${gamesCompletedCount}/3`;
+
+      if (isTelegramEnv && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify(summaryObj));
+          showToast("✅ Check-in sent to Telegram Bot!");
+          return;
+        } catch (_) {
+          // Menu Button launches cannot call sendData; fall through to clipboard copy
+        }
+      }
+
+      copyTextFallback(formattedBadge);
+      showToast("📋 Check-in badge copied! Paste it in your Telegram class chat.");
+    }
+
+    /* ================================================================
+       2. WEEK 11 "SHIVERS" VOCABULARY DATA (12 WORDS)
+       ================================================================ */
+    const vocabData = [
+      {
+        word: "howling",
+        ipa: "/ˈhaʊ.lɪŋ/",
+        pos: "verb -ing",
+        def: "Making a long, loud cry like strong wind or a wolf.",
+        sentence: "\"Listen to the wind howling in the trees,\" said Frog.",
+        tip: "Drop your mouth wide for \"ow\" (/aʊ/) — not \"hole-ing\", and keep the final -ng smooth.",
+        ccq: "Is howling a quiet whisper or a loud, long sound?",
+        options: ["Quiet whisper", "Loud, long sound"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#2A3B47"/>
+          <circle cx="265" cy="36" r="18" fill="#F9E7B2" opacity="0.9"/>
+          <path d="M30 55 Q95 35 155 58 T290 52" fill="none" stroke="#DCE8EC" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <path d="M15 88 Q90 68 170 90 T305 82" fill="none" stroke="#DCE8EC" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+          <path d="M65 150 Q78 105 102 72" stroke="#4D3729" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <ellipse cx="112" cy="65" rx="34" ry="20" transform="rotate(-14 112 65)" fill="#3B5E42"/>
+          <path d="M185 150 Q200 112 224 85" stroke="#4D3729" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <ellipse cx="232" cy="78" rx="28" ry="16" transform="rotate(-18 232 78)" fill="#4D7856"/>
+        </svg>`
+      },
+      {
+        word: "ghost",
+        ipa: "/ɡoʊst/",
+        pos: "noun",
+        def: "A spooky spirit character in a story.",
+        sentence: "\"What a fine time for a ghost story,\" said Frog.",
+        tip: "The \"h\" is silent! Make sure to say the final /t/ sound clearly.",
+        ccq: "Are ghost stories usually funny or scary?",
+        options: ["Funny", "Scary"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#23302B"/>
+          <circle cx="160" cy="75" r="54" fill="#3B4F46" opacity="0.45"/>
+          <path d="M128 118 Q128 38 160 34 Q192 38 192 118 Q180 108 170 118 Q160 108 150 118 Q140 108 128 118 Z" fill="#FAF6EE" stroke="#2F2A24" stroke-width="2.5"/>
+          <circle cx="150" cy="64" r="4.5" fill="#2F2A24"/>
+          <circle cx="170" cy="64" r="4.5" fill="#2F2A24"/>
+          <ellipse cx="160" cy="79" rx="5" ry="7" fill="#2F2A24"/>
+        </svg>`
+      },
+      {
+        word: "deeper",
+        ipa: "/ˈdiː.pər/",
+        pos: "adverb/adj",
+        def: "Further down or further back inside something.",
+        sentence: "Toad moved deeper into his chair.",
+        tip: "Smile wide to hold the long /iː/ sound (\"DEE-per\", not \"dip-er\").",
+        ccq: "Did Toad sit at the front of his chair or move far back inside it?",
+        options: ["Front of his chair", "Far back inside"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#F2E5CC"/>
+          <rect x="88" y="34" width="144" height="94" rx="24" fill="#8C6248" stroke="#2F2A24" stroke-width="2.5"/>
+          <rect x="74" y="76" width="28" height="54" rx="12" fill="#A47558" stroke="#2F2A24" stroke-width="2.5"/>
+          <rect x="218" y="76" width="28" height="54" rx="12" fill="#A47558" stroke="#2F2A24" stroke-width="2.5"/>
+          <circle cx="160" cy="84" r="24" fill="#9E7348" stroke="#2F2A24" stroke-width="2.5"/>
+          <circle cx="150" cy="72" r="6" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2"/>
+          <circle cx="170" cy="72" r="6" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2"/>
+          <circle cx="150" cy="72" r="2.5" fill="#2F2A24"/>
+          <circle cx="170" cy="72" r="2.5" fill="#2F2A24"/>
+          <path d="M148 92 Q160 88 172 92" stroke="#2F2A24" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "scared",
+        ipa: "/skerd/",
+        pos: "adjective",
+        def: "Feeling frightened or afraid that something bad might happen.",
+        sentence: "\"Toad,\" asked Frog, \"don't you like to be scared?\"",
+        tip: "One sharp syllable (/skerd/) — do not say \"scare-ed\".",
+        ccq: "When you are scared, do you feel calm or afraid?",
+        options: ["Calm", "Afraid"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#3B322C"/>
+          <circle cx="160" cy="82" r="34" fill="#A67B4F" stroke="#2F2A24" stroke-width="2.5"/>
+          <circle cx="146" cy="66" r="10" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2"/>
+          <circle cx="174" cy="66" r="10" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2"/>
+          <circle cx="146" cy="66" r="3.5" fill="#2F2A24"/>
+          <circle cx="174" cy="66" r="3.5" fill="#2F2A24"/>
+          <path d="M146 95 Q160 85 174 95" stroke="#2F2A24" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M112 52 L102 42 M208 52 L218 42 M110 72 L96 72 M210 72 L224 72" stroke="#F4D3A1" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "shivers",
+        ipa: "/ˈʃɪv.ərz/",
+        pos: "plural noun",
+        def: "Quick, small body shakes from cold or fear.",
+        sentence: "\"Don't you like to feel the shivers?\"",
+        tip: "Start with a soft \"shh\" (/ʃ/), not /s/, and buzz the /v/ sound.",
+        ccq: "When you feel the shivers, is your body still or shaking?",
+        options: ["Still", "Shaking"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#E6EEF0"/>
+          <path d="M126 98 L194 98 L186 122 L134 122 Z" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2.5"/>
+          <path d="M192 102 Q208 102 206 112 Q204 118 188 117" fill="none" stroke="#2F2A24" stroke-width="2.5"/>
+          <path d="M148 86 Q154 74 148 64 M162 84 Q168 70 162 60 M176 86 Q182 74 176 64" stroke="#8FA8B2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M104 94 Q98 106 104 118 M94 98 Q88 108 94 118 M218 94 Q224 106 218 118 M228 98 Q234 108 228 118" stroke="#C88A2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "picnic",
+        ipa: "/ˈpɪk.nɪk/",
+        pos: "noun",
+        def: "A meal eaten outdoors away from home.",
+        sentence: "\"My mother and father and I went out for a picnic.\"",
+        tip: "Say both crisp /k/ sounds: PIC-nic, with short /ɪ/ vowels.",
+        ccq: "Do you eat a picnic inside your kitchen or outside in nature?",
+        options: ["Inside your kitchen", "Outside in nature"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#DDF0DC"/>
+          <polygon points="65,126 110,74 255,74 210,126" fill="#F7F2E7" stroke="#C24136" stroke-width="2.5"/>
+          <line x1="110" y1="74" x2="110" y2="126" stroke="#C24136" stroke-width="1.5" opacity="0.5"/>
+          <line x1="160" y1="74" x2="160" y2="126" stroke="#C24136" stroke-width="1.5" opacity="0.5"/>
+          <line x1="210" y1="74" x2="210" y2="126" stroke="#C24136" stroke-width="1.5" opacity="0.5"/>
+          <rect x="132" y="82" width="38" height="24" rx="4" fill="#D8A468" stroke="#2F2A24" stroke-width="2"/>
+          <circle cx="195" cy="94" r="11" fill="#C24136"/>
+          <path d="M195 83 Q198 76 204 78" stroke="#3B5E42" stroke-width="2.5" fill="none"/>
+        </svg>`
+      },
+      {
+        word: "lost our way",
+        ipa: "/lɒst aʊər weɪ/",
+        pos: "verb phrase",
+        def: "Could not find the right path or direction home.",
+        sentence: "On the way home we lost our way.",
+        tip: "Link it smoothly as a 3-beat chunk: \"los-tour-WAY\".",
+        ccq: "If you lost your way, do you know how to get home?",
+        options: ["Yes, easily", "No, you are lost"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#324236"/>
+          <path d="M160 150 L160 105 L90 70 M160 105 L230 70" stroke="#C8B28E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <text x="150" y="58" font-family="Lora, serif" font-size="38" font-weight="700" fill="#F9E7B2">?</text>
+          <text x="95" y="48" font-family="Lora, serif" font-size="24" font-weight="700" fill="#F9E7B2" opacity="0.7">?</text>
+          <text x="208" y="48" font-family="Lora, serif" font-size="24" font-weight="700" fill="#F9E7B2" opacity="0.7">?</text>
+        </svg>`
+      },
+      {
+        word: "terrible",
+        ipa: "/ˈter.ə.bəl/",
+        pos: "adjective",
+        def: "Very bad, scary, or unpleasant.",
+        sentence: "\"The Old Dark Frog is a terrible ghost,\" said Frog's father.",
+        tip: "Stress the 1st syllable strongly: TER-uh-bl (not ter-RI-ble).",
+        ccq: "Is a terrible ghost friendly and nice, or very bad and scary?",
+        options: ["Friendly and nice", "Very bad and scary"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#232924"/>
+          <ellipse cx="160" cy="112" rx="68" ry="44" fill="#141815"/>
+          <circle cx="136" cy="78" r="14" fill="#141815"/>
+          <circle cx="184" cy="78" r="14" fill="#141815"/>
+          <circle cx="136" cy="78" r="5" fill="#F2C14E"/>
+          <circle cx="184" cy="78" r="5" fill="#F2C14E"/>
+          <path d="M126 108 Q160 96 194 108" stroke="#76685B" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        word: "supper",
+        ipa: "/ˈsʌp.ər/",
+        pos: "noun",
+        def: "The main meal eaten in the evening (dinner).",
+        sentence: "\"The Old Dark Frog comes out at night and eats little frog children for supper.\"",
+        tip: "Short /ʌ/ like \"cup\" (SUP-per) — don't mix it up with \"super\"!",
+        ccq: "Do you eat supper in the morning or in the evening?",
+        options: ["In the morning", "In the evening"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#3B2E26"/>
+          <circle cx="95" cy="62" r="28" fill="#F7F2E7" stroke="#C88A2E" stroke-width="3"/>
+          <line x1="95" y1="62" x2="95" y2="44" stroke="#2F2A24" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="95" y1="62" x2="82" y2="74" stroke="#2F2A24" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="212" cy="96" rx="52" ry="22" fill="#FFFDF8" stroke="#C9B99F" stroke-width="3"/>
+          <ellipse cx="212" cy="96" rx="34" ry="13" fill="none" stroke="#E2D5BE" stroke-width="2"/>
+          <line x1="274" y1="74" x2="274" y2="112" stroke="#D8CCB6" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "sipped",
+        ipa: "/sɪpt/",
+        pos: "past verb",
+        def: "Drank a hot liquid slowly in very small amounts.",
+        sentence: "Toad sipped his tea.",
+        tip: "Clap once! 1 syllable ending in /t/ (/sɪpt/) — NOT \"sip-ped\".",
+        ccq: "When Toad sipped his tea, did he drink it in one big gulp or slowly?",
+        options: ["In one big gulp", "Slowly in tiny sips"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#F4E7CF"/>
+          <ellipse cx="160" cy="116" rx="54" ry="12" fill="#E2D2B8" stroke="#2F2A24" stroke-width="2"/>
+          <path d="M126 76 L194 76 L186 112 Q160 118 134 112 Z" fill="#FFFDF8" stroke="#2F2A24" stroke-width="2.5"/>
+          <ellipse cx="160" cy="76" rx="34" ry="7" fill="#A65E2E"/>
+          <path d="M192 84 Q208 84 206 96 Q204 104 188 102" fill="none" stroke="#2F2A24" stroke-width="2.5"/>
+          <path d="M150 62 Q156 50 150 38 M168 60 Q174 48 168 36" stroke="#B89F88" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        word: "search",
+        ipa: "/sɜːrtʃ/",
+        pos: "verb",
+        def: "To look carefully for someone or something that is lost.",
+        sentence: "\"My mother and father went to search for a path,\" said Frog.",
+        tip: "Finish with a crisp \"ch\" (/tʃ/) sound, like a train.",
+        ccq: "When you search for a path, are you sitting still or looking carefully?",
+        options: ["Sitting still", "Looking carefully"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#223029"/>
+          <circle cx="160" cy="78" r="52" fill="#F7D37A" opacity="0.28"/>
+          <rect x="142" y="54" width="36" height="48" rx="6" fill="#F9E3A0" stroke="#2F2A24" stroke-width="3"/>
+          <path d="M138 54 L182 54 L172 42 L148 42 Z" fill="#2F2A24"/>
+          <path d="M150 42 Q160 26 170 42" fill="none" stroke="#D8CCB6" stroke-width="2.5"/>
+          <circle cx="160" cy="78" r="8" fill="#C88A2E"/>
+        </svg>`
+      },
+      {
+        word: "jump rope",
+        ipa: "/ˈdʒʌmp roʊp/",
+        pos: "noun",
+        def: "A long rope you swing and jump over.",
+        sentence: "The Dark Frog pulled a jump rope out of his pocket.",
+        tip: "Start with a firm /dʒ/ (\"juice\"), not \"yump\", and close lips on /p/.",
+        ccq: "Is a jump rope something you read or something you jump over?",
+        options: ["Something you read", "Something you jump over"],
+        answer: 1,
+        svg: `<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="150" fill="#F3E8D2"/>
+          <path d="M96 105 C70 30, 250 30, 224 105 C210 132, 110 132, 96 105" fill="none" stroke="#8C6248" stroke-width="5" stroke-linecap="round"/>
+          <rect x="82" y="96" width="16" height="32" rx="6" transform="rotate(-18 90 112)" fill="#C88A2E" stroke="#2F2A24" stroke-width="2.5"/>
+          <rect x="222" y="96" width="16" height="32" rx="6" transform="rotate(18 230 112)" fill="#C88A2E" stroke="#2F2A24" stroke-width="2.5"/>
+        </svg>`
+      }
+    ];
+
+    /* ================================================================
+       3. UI HELPERS: STARS, TOAST & NAVIGATION
+       ================================================================ */
+    const starPill = document.getElementById("starPill");
+    const starCountEl = document.getElementById("starCount");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function addStars(amount) {
+      progressState.stars += amount;
+      starCountEl.textContent = progressState.stars;
+      starPill.classList.remove("pop");
+      void starPill.offsetWidth;
+      starPill.classList.add("pop");
+      setTimeout(() => starPill.classList.remove("pop"), 300);
+      saveProgress();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const navVocab = document.getElementById("navVocab");
+    const navGames = document.getElementById("navGames");
+    const screenVocab = document.getElementById("screen-vocab");
+    const screenGames = document.getElementById("screen-games");
+
+    function switchScreen(target) {
+      hapticImpact("light");
+      if (target === "vocab") {
+        screenVocab.classList.add("active");
+        screenGames.classList.remove("active");
+        navVocab.classList.add("active");
+        navGames.classList.remove("active");
+      } else {
+        screenGames.classList.add("active");
+        screenVocab.classList.remove("active");
+        navGames.classList.add("active");
+        navVocab.classList.remove("active");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    navVocab.addEventListener("click", () => switchScreen("vocab"));
+    navGames.addEventListener("click", () => switchScreen("games"));
+    document.getElementById("btnCheckinVocab").addEventListener("click", sendCheckinToBot);
+    document.getElementById("btnCheckinGames").addEventListener("click", sendCheckinToBot);
+
+    /* ================================================================
+       4. SCREEN 2: SMART VOCAB CARDS
+       ================================================================ */
+    let currentCardIndex = 0;
+    let isRecording = false;
+    let speechPauseTimer = null;
+
+    const vocabCardEl = document.getElementById("vocabCardEl");
+    const cardCounter = document.getElementById("cardCounter");
+    const masteredCounter = document.getElementById("masteredCounter");
+    const vocabProgressFill = document.getElementById("vocabProgressFill");
+    const vocabArt = document.getElementById("vocabArt");
+    const wordTitle = document.getElementById("wordTitle");
+    const wordPos = document.getElementById("wordPos");
+    const wordIpa = document.getElementById("wordIpa");
+    const wordDef = document.getElementById("wordDef");
+    const wordQuote = document.getElementById("wordQuote");
+    const btnListen = document.getElementById("btnListen");
+    const btnSpeak = document.getElementById("btnSpeak");
+    const coachBox = document.getElementById("coachBox");
+    const coachScore = document.getElementById("coachScore");
+    const coachTip = document.getElementById("coachTip");
+    const ccqQuestion = document.getElementById("ccqQuestion");
+    const ccqOptions = document.getElementById("ccqOptions");
+    const ccqFeedback = document.getElementById("ccqFeedback");
+    const ccqRewardTag = document.getElementById("ccqRewardTag");
+    const btnPrevCard = document.getElementById("btnPrevCard");
+    const btnNextCard = document.getElementById("btnNextCard");
+
+    function renderVocabCard() {
+      const item = vocabData[currentCardIndex];
+      cardCounter.textContent = `Card ${currentCardIndex + 1} of ${vocabData.length}`;
+      masteredCounter.textContent = `CCQ Done: ${progressState.ccqDone.length} / ${vocabData.length}`;
+      vocabProgressFill.style.width = `${((currentCardIndex + 1) / vocabData.length) * 100}%`;
+
+      vocabArt.innerHTML = item.svg;
+      wordTitle.textContent = item.word;
+      wordPos.textContent = item.pos;
+      wordIpa.textContent = item.ipa;
+      wordDef.textContent = item.def;
+      wordQuote.textContent = item.sentence;
+
+      // Reset Voice UI
+      isRecording = false;
+      btnSpeak.classList.remove("recording");
+      const voiceDone = progressState.voiceDone.includes(currentCardIndex);
+      btnSpeak.innerHTML = voiceDone ? "🎙️ Practice Again" : "🎙️ Practice Voice (+1 ⭐)";
+      coachBox.classList.remove("show");
+
+      // Render CCQ
+      ccqQuestion.textContent = item.ccq;
+      ccqOptions.innerHTML = "";
+      const alreadySolved = progressState.ccqDone.includes(currentCardIndex);
+      ccqRewardTag.textContent = alreadySolved ? "✅ Earned ⭐" : "+1 ⭐";
+      ccqFeedback.textContent = alreadySolved ? "Great job! You mastered this word." : "";
+      ccqFeedback.style.color = "var(--success)";
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ccq-btn";
+        btn.textContent = optText;
+        if (alreadySolved && idx === item.answer) {
+          btn.classList.add("correct");
+        }
+        btn.addEventListener("click", () => handleCCQAnswer(idx, btn));
+        ccqOptions.appendChild(btn);
+      });
+
+      btnPrevCard.disabled = currentCardIndex === 0;
+      btnNextCard.textContent = currentCardIndex === vocabData.length - 1 ? "Go to Mini-Games →" : "Next →";
+    }
+
+    function handleCCQAnswer(selectedIdx, btnEl) {
+      const item = vocabData[currentCardIndex];
+      if (selectedIdx === item.answer) {
+        hapticNotify("success");
+        btnEl.classList.add("correct");
+        ccqFeedback.style.color = "var(--success)";
+        if (!progressState.ccqDone.includes(currentCardIndex)) {
+          progressState.ccqDone.push(currentCardIndex);
+          addStars(1);
+          ccqRewardTag.textContent = "✅ Earned ⭐";
+          masteredCounter.textContent = `CCQ Done: ${progressState.ccqDone.length} / ${vocabData.length}`;
+          ccqFeedback.textContent = "Awesome! +1 ⭐ earned!";
+        } else {
+          ccqFeedback.textContent = "Spot on!";
+        }
+      } else {
+        hapticNotify("error");
+        btnEl.classList.remove("wrong");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("wrong");
+        ccqFeedback.style.color = "var(--danger)";
+        ccqFeedback.textContent = "Try again! Read the story sentence for a clue.";
+      }
+    }
+
+    // Listen button: reads word, brief pause, reads context sentence
+    btnListen.addEventListener("click", () => {
+      hapticImpact("light");
+      const item = vocabData[currentCardIndex];
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        clearTimeout(speechPauseTimer);
+
+        const wordUtter = new SpeechSynthesisUtterance(item.word);
+        wordUtter.lang = "en-US";
+        wordUtter.rate = 0.85;
+
+        wordUtter.onend = () => {
+          speechPauseTimer = setTimeout(() => {
+            const sentUtter = new SpeechSynthesisUtterance(item.sentence);
+            sentUtter.lang = "en-US";
+            sentUtter.rate = 0.9;
+            window.speechSynthesis.speak(sentUtter);
+          }, 350);
+        };
+
+        window.speechSynthesis.speak(wordUtter);
+        showToast(`🔊 Reading "${item.word}"...`);
+      } else {
+        showToast("Audio playback is not supported in this browser.");
+      }
+    });
+
+    // Simulated AI Pronunciation Coach (2-second listening wave)
+    btnSpeak.addEventListener("click", () => {
+      if (isRecording) return;
+      hapticImpact("light");
+      isRecording = true;
+      const item = vocabData[currentCardIndex];
+      btnSpeak.classList.add("recording");
+      btnSpeak.innerHTML = `<span class="wave-bars"><span></span><span></span><span></span><span></span></span> Listening...`;
+      coachBox.classList.remove("show");
+
+      setTimeout(() => {
+        if (!isRecording) return;
+        isRecording = false;
+        hapticNotify("success");
+        btnSpeak.classList.remove("recording");
+        btnSpeak.innerHTML = "🎙️ Practice Again";
+        const score = Math.floor(Math.random() * 7) + 92; // 92%–98%
+        coachScore.textContent = `${score}% Great!`;
+        coachTip.textContent = `Tip: ${item.tip}`;
+        coachBox.classList.add("show");
+
+        if (!progressState.voiceDone.includes(currentCardIndex)) {
+          progressState.voiceDone.push(currentCardIndex);
+          addStars(1);
+          showToast("🎙️ Nice speaking! +1 ⭐");
+        }
+      }, 2000);
+    });
+
+    function goPrevCard() {
+      if (currentCardIndex > 0) {
+        hapticImpact("light");
+        currentCardIndex--;
+        renderVocabCard();
+      }
+    }
+
+    function goNextCard() {
+      hapticImpact("light");
+      if (currentCardIndex < vocabData.length - 1) {
+        currentCardIndex++;
+        renderVocabCard();
+      } else {
+        switchScreen("games");
+      }
+    }
+
+    btnPrevCard.addEventListener("click", goPrevCard);
+    btnNextCard.addEventListener("click", goNextCard);
+
+    // Touch swipe support on Vocab Card
+    let touchStartX = 0;
+    let touchStartY = 0;
+    vocabCardEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    vocabCardEl.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goNextCard();
+        else goPrevCard();
+      }
+    }, { passive: true });
+
+    /* ================================================================
+       5. SCREEN 3: GAME SUB-TABS
+       ================================================================ */
+    const gameTabBtns = document.querySelectorAll(".game-tab-btn");
+    const gamePanels = document.querySelectorAll(".game-panel");
+
+    gameTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        hapticImpact("light");
+        const target = btn.dataset.game;
+        gameTabBtns.forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        gamePanels.forEach((p) => {
+          p.classList.toggle("active", p.id === `game-${target}`);
+        });
+      });
+    });
+
+    /* ================================================================
+       GAME 1: QUICK FLASH (Watkins 4.7)
+       ================================================================ */
+    const qfStoryWords = vocabData.map((v) => v.word);
+    const qfDistractors = ["banana", "pencil", "bus"];
+    let qfPhase = "intro";
+    let qfFoundSet = new Set();
+    let qfInterval = null;
+    let qfCardsOrder = [];
+
+    const qfIntro = document.getElementById("qfIntro");
+    const qfPlayArea = document.getElementById("qfPlayArea");
+    const qfStatusText = document.getElementById("qfStatusText");
+    const qfTimerLabel = document.getElementById("qfTimerLabel");
+    const qfCountdownTrack = document.getElementById("qfCountdownTrack");
+    const qfCountdownFill = document.getElementById("qfCountdownFill");
+    const btnPeekQF = document.getElementById("btnPeekQF");
+    const qfGrid = document.getElementById("qfGrid");
+    const qfVictory = document.getElementById("qfVictory");
+
+    function startQuickFlash() {
+      hapticImpact("light");
+      clearInterval(qfInterval);
+      qfFoundSet.clear();
+      qfVictory.classList.remove("show");
+      qfIntro.style.display = "none";
+      qfPlayArea.style.display = "block";
+      qfCardsOrder = shuffleArray([...qfStoryWords, ...qfDistractors]);
+      runQFFlashPhase(5.0, false);
+    }
+
+    function runQFFlashPhase(seconds, isPeek) {
+      qfPhase = "flash";
+      btnPeekQF.style.display = "none";
+      qfTimerLabel.style.display = "inline-flex";
+      qfCountdownTrack.style.display = "block";
+      qfStatusText.textContent = isPeek ? "Quick 3s Peek!" : "Memorize the story words!";
+      renderQFGrid(true);
+
+      let remaining = seconds;
+      qfTimerLabel.textContent = `⏱️ ${remaining.toFixed(1)}s`;
+      qfCountdownFill.style.width = "100%";
+
+      qfInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 0.1);
+        qfTimerLabel.textContent = `⏱️ ${remaining.toFixed(1)}s`;
+        qfCountdownFill.style.width = `${(remaining / seconds) * 100}%`;
+        if (remaining <= 0) {
+          clearInterval(qfInterval);
+          enterQFHuntPhase();
+        }
+      }, 100);
+    }
+
+    function enterQFHuntPhase() {
+      qfPhase = "hunt";
+      qfTimerLabel.style.display = "none";
+      qfCountdownTrack.style.display = "none";
+      btnPeekQF.style.display = "inline-flex";
+      qfStatusText.textContent = `Found ${qfFoundSet.size}/12`;
+      renderQFGrid(false);
+    }
+
+    function renderQFGrid(isPreview) {
+      qfGrid.innerHTML = "";
+      qfCardsOrder.forEach((word) => {
+        const slip = document.createElement("button");
+        slip.type = "button";
+        slip.className = "word-slip";
+        slip.textContent = word;
+
+        if (isPreview) {
+          slip.classList.add("flash-preview");
+          slip.disabled = true;
+        } else {
+          if (qfFoundSet.has(word)) {
+            slip.classList.add("found-good");
+            slip.textContent = `✓ ${word}`;
+            slip.disabled = true;
+          }
+          slip.addEventListener("click", () => handleQFTap(word, slip));
+        }
+        qfGrid.appendChild(slip);
+      });
+    }
+
+    function handleQFTap(word, slipEl) {
+      if (qfPhase !== "hunt") return;
+      if (qfStoryWords.includes(word)) {
+        if (!qfFoundSet.has(word)) {
+          hapticImpact("light");
+          qfFoundSet.add(word);
+          slipEl.classList.add("found-good");
+          slipEl.textContent = `✓ ${word}`;
+          slipEl.disabled = true;
+          qfStatusText.textContent = `Found ${qfFoundSet.size}/12`;
+
+          if (qfFoundSet.size === 12) {
+            qfPhase = "done";
+            hapticNotify("success");
+            btnPeekQF.style.display = "none";
+            qfVictory.classList.add("show");
+            if (!progressState.gamesDone.quickflash) {
+              progressState.gamesDone.quickflash = true;
+              addStars(5);
+              showToast("⭐ +5 Stars for Quick Flash!");
+            }
+          }
+        }
+      } else {
+        hapticNotify("error");
+        slipEl.classList.remove("found-bad");
+        void slipEl.offsetWidth;
+        slipEl.classList.add("found-bad");
+        slipEl.textContent = `✕ ${word}`;
+        showToast(`Haha! "${word}" is a distractor!`);
+      }
+    }
+
+    document.getElementById("btnStartQF").addEventListener("click", startQuickFlash);
+    document.getElementById("btnReplayQF").addEventListener("click", startQuickFlash);
+    btnPeekQF.addEventListener("click", () => {
+      if (qfPhase === "hunt") {
+        hapticImpact("light");
+        runQFFlashPhase(3.0, true);
+      }
+    });
+
+    /* ================================================================
+       GAME 2: ROGUE WORDS SPEED HUNT (Watkins 4.5)
+       ================================================================ */
+    const rwRealWords = [
+      "howling", "ghost", "shivers", "picnic", "scared", "teacup", "deeper",
+      "terrible", "supper", "sipped", "woods", "search", "jump rope", "fire"
+    ];
+    const rwRogueWords = ["flibber", "snorp", "wibble", "zoodle", "plonk", "glim"];
+    let rwTimer = null;
+    let rwSecondsLeft = 60;
+    let rwCaught = new Set();
+    let rwActive = false;
+
+    const rwIntro = document.getElementById("rwIntro");
+    const rwPlayArea = document.getElementById("rwPlayArea");
+    const rwCaughtLabel = document.getElementById("rwCaughtLabel");
+    const rwTimerLabel = document.getElementById("rwTimerLabel");
+    const rwGrid = document.getElementById("rwGrid");
+    const rwVictory = document.getElementById("rwVictory");
+    const rwVictoryTitle = document.getElementById("rwVictoryTitle");
+    const rwVictoryMsg = document.getElementById("rwVictoryMsg");
+
+    function startRogueWords() {
+      hapticImpact("light");
+      clearInterval(rwTimer);
+      rwCaught.clear();
+      rwSecondsLeft = 60;
+      rwActive = true;
+      rwIntro.style.display = "none";
+      rwPlayArea.style.display = "block";
+      rwVictory.classList.remove("show");
+      rwCaughtLabel.textContent = "Caught: 0 / 6";
+      rwTimerLabel.textContent = "⏱️ 60s";
+
+      const mixed = shuffleArray([...rwRealWords, ...rwRogueWords]);
+      rwGrid.innerHTML = "";
+      mixed.forEach((word) => {
+        const slip = document.createElement("button");
+        slip.type = "button";
+        slip.className = "word-slip";
+        slip.textContent = word;
+        slip.addEventListener("click", () => handleRWTap(word, slip));
+        rwGrid.appendChild(slip);
+      });
+
+      rwTimer = setInterval(() => {
+        rwSecondsLeft--;
+        rwTimerLabel.textContent = `⏱️ ${rwSecondsLeft}s`;
+        if (rwSecondsLeft <= 0) {
+          clearInterval(rwTimer);
+          rwActive = false;
+          hapticNotify("error");
+          rwVictoryTitle.textContent = "⏰ Time's Up!";
+          rwVictoryMsg.textContent = `You caught ${rwCaught.size} of 6 rogue words. Try again!`;
+          rwVictory.classList.add("show");
+        }
+      }, 1000);
+    }
+
+    function handleRWTap(word, slipEl) {
+      if (!rwActive) return;
+      if (rwRogueWords.includes(word)) {
+        if (!rwCaught.has(word)) {
+          hapticNotify("success");
+          rwCaught.add(word);
+          slipEl.classList.add("rogue-caught");
+          slipEl.textContent = `🔥 ${word}`;
+          slipEl.disabled = true;
+          rwCaughtLabel.textContent = `Caught: ${rwCaught.size} / 6`;
+
+          if (rwCaught.size === 6) {
+            clearInterval(rwTimer);
+            rwActive = false;
+            const elapsed = 60 - rwSecondsLeft;
+            rwVictoryTitle.textContent = "🔥 All 6 Rogue Words Caught!";
+            rwVictoryMsg.textContent = `Finished in ${elapsed} second${elapsed === 1 ? "" : "s"}! (+5 ⭐)`;
+            rwVictory.classList.add("show");
+            if (!progressState.gamesDone.rogue) {
+              progressState.gamesDone.rogue = true;
+              addStars(5);
+              showToast("⭐ +5 Stars for Rogue Words!");
+            }
+          }
+        }
+      } else {
+        hapticNotify("error");
+        slipEl.classList.remove("shake-only");
+        void slipEl.offsetWidth;
+        slipEl.classList.add("shake-only");
+        showToast("That's a real story word!");
+      }
+    }
+
+    document.getElementById("btnStartRW").addEventListener("click", startRogueWords);
+    document.getElementById("btnReplayRW").addEventListener("click", startRogueWords);
+
+    /* ================================================================
+       GAME 3: STORY SCRAMBLE (Watkins 7.3)
+       ================================================================ */
+    const correctStoryOrder = [
+      { id: 1, text: "The night was cold and dark. \"Listen to the wind howling in the trees,\" said Frog." },
+      { id: 2, text: "\"When I was small,\" said Frog, \"my mother and father and I went out for a picnic. On the way home we lost our way.\"" },
+      { id: 3, text: "\"The Dark Frog pulled a jump rope out of his pocket... 'Turn for me!' he shouted.\"" },
+      { id: 4, text: "\"I ran around and around the tree with the rope. I tied up the Old Dark Frog.\"" },
+      { id: 5, text: "Frog and Toad sat close by the fire. They were scared. The teacups shook in their hands." }
+    ];
+
+    let currentStrips = [];
+    let dragSrcIndex = null;
+
+    const scrambleList = document.getElementById("scrambleList");
+    const scrambleVictory = document.getElementById("scrambleVictory");
+
+    function initScramble() {
+      scrambleVictory.classList.remove("show");
+      let shuffled = shuffleArray(correctStoryOrder);
+      while (shuffled.every((item, idx) => item.id === idx + 1)) {
+        shuffled = shuffleArray(correctStoryOrder);
+      }
+      currentStrips = shuffled;
+      renderScramble(false);
+    }
+
+    function renderScramble(showGrading) {
+      scrambleList.innerHTML = "";
+      currentStrips.forEach((strip, index) => {
+        const row = document.createElement("div");
+        row.className = "story-strip";
+        row.draggable = true;
+        row.dataset.index = index;
+
+        if (showGrading) {
+          row.classList.add(strip.id === index + 1 ? "slot-correct" : "slot-wrong");
+        }
+
+        const badgeText = showGrading
+          ? (strip.id === index + 1 ? "✓" : index + 1)
+          : index + 1;
+
+        row.innerHTML = `
+          <div class="strip-num">${badgeText}</div>
+          <div class="strip-text">${strip.text}</div>
+          <div class="strip-arrows">
+            <button type="button" class="arrow-btn" aria-label="Move up" ${index === 0 ? "disabled" : ""}>▲</button>
+            <button type="button" class="arrow-btn" aria-label="Move down" ${index === currentStrips.length - 1 ? "disabled" : ""}>▼</button>
+          </div>
+        `;
+
+        const [upBtn, downBtn] = row.querySelectorAll(".arrow-btn");
+        upBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveStrip(index, index - 1);
+        });
+        downBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveStrip(index, index + 1);
+        });
+
+        row.addEventListener("dragstart", () => {
+          dragSrcIndex = index;
+          row.classList.add("dragging");
+        });
+        row.addEventListener("dragend", () => {
+          row.classList.remove("dragging");
+          document.querySelectorAll(".story-strip").forEach((el) => el.classList.remove("drag-over"));
+        });
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          row.classList.add("drag-over");
+        });
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("drag-over");
+        });
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          row.classList.remove("drag-over");
+          if (dragSrcIndex !== null && dragSrcIndex !== index) {
+            hapticImpact("light");
+            const [moved] = currentStrips.splice(dragSrcIndex, 1);
+            currentStrips.splice(index, 0, moved);
+            scrambleVictory.classList.remove("show");
+            renderScramble(false);
+          }
+          dragSrcIndex = null;
+        });
+
+        scrambleList.appendChild(row);
+      });
+    }
+
+    function moveStrip(fromIdx, toIdx) {
+      if (toIdx < 0 || toIdx >= currentStrips.length) return;
+      hapticImpact("light");
+      const [moved] = currentStrips.splice(fromIdx, 1);
+      currentStrips.splice(toIdx, 0, moved);
+      scrambleVictory.classList.remove("show");
+      renderScramble(false);
+    }
+
+    document.getElementById("btnCheckScramble").addEventListener("click", () => {
+      renderScramble(true);
+      const allCorrect = currentStrips.every((strip, idx) => strip.id === idx + 1);
+      if (allCorrect) {
+        hapticNotify("success");
+        scrambleVictory.classList.add("show");
+        if (!progressState.gamesDone.scramble) {
+          progressState.gamesDone.scramble = true;
+          addStars(5);
+          showToast("⭐ +5 Stars for Story Scramble!");
+        }
+      } else {
+        hapticNotify("error");
+        showToast("Almost! Amber strips need to move.");
+      }
+    });
+
+    document.getElementById("btnShuffleScramble").addEventListener("click", () => {
+      hapticImpact("light");
+      initScramble();
+    });
+
+    /* ================================================================
+       6. INITIALIZE MINI APP
+       ================================================================ */
+    window.addEventListener("DOMContentLoaded", () => {
+      initTelegramSDK();
+      loadProgress(() => {
+        renderVocabCard();
+        initScramble();
+      });
+    });
+  </script>
+</body>
+</html>
