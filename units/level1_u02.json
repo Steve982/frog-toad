@@ -1,0 +1,427 @@
+{
+  "unit_id": "level1_u02",
+  "unit_title": "Unit 2: What's important?",
+  "unit_subtitle": "Adjectives & Have Got • The Browns • Time & Money • Things in a House",
+  "cefr_level": "A1",
+  "banner_img": "./assets/level1_u02/images/banner.webp",
+  "victory_img": "./assets/level1_u02/images/victory.webp",
+  "vocabulary": [
+    {
+      "word": "expensive",
+      "emoji": "💎",
+      "part_of_speech": "adjective",
+      "definition_en": "costing a lot of money",
+      "translation_km": "ថ្លៃ",
+      "example_en": "I've got this very expensive watch.",
+      "tts_text": "expensive. I've got this very expensive watch.",
+      "audio_url": "./assets/level1_u02/audio/expensive.mp3",
+      "source_ref": "Student's Book p. 16-17 (2A)"
+    },
+    {
+      "word": "cheap",
+      "emoji": "🏷️",
+      "part_of_speech": "adjective",
+      "definition_en": "not costing a lot of money",
+      "translation_km": "ថោក",
+      "example_en": "It's a cheap watch.",
+      "tts_text": "cheap. It's a cheap watch.",
+      "audio_url": "./assets/level1_u02/audio/cheap.mp3",
+      "source_ref": "Student's Book p. 16 (2A Ex 3a)"
+    },
+    {
+      "word": "beautiful",
+      "emoji": "🌸",
+      "part_of_speech": "adjective",
+      "definition_en": "very nice to look at",
+      "translation_km": "ស្អាត",
+      "example_en": "We've got a beautiful cat, Lily.",
+      "tts_text": "beautiful. We've got a beautiful cat, Lily.",
+      "audio_url": "./assets/level1_u02/audio/beautiful.mp3",
+      "source_ref": "Student's Book p. 16-17 (2A)"
+    },
+    {
+      "word": "difficult",
+      "emoji": "🧩",
+      "part_of_speech": "adjective",
+      "definition_en": "not easy to do or understand",
+      "translation_km": "ពិបាក",
+      "example_en": "It's a very difficult question.",
+      "tts_text": "difficult. It's a very difficult question.",
+      "audio_url": "./assets/level1_u02/audio/difficult.mp3",
+      "source_ref": "Student's Book p. 16 (2A Ex 2)"
+    },
+    {
+      "word": "husband",
+      "emoji": "🤵",
+      "part_of_speech": "noun",
+      "definition_en": "the man a woman is married to",
+      "translation_km": "ប្តី",
+      "example_en": "Greg is Martina's husband.",
+      "tts_text": "husband. Greg is Martina's husband.",
+      "audio_url": "./assets/level1_u02/audio/husband.mp3",
+      "source_ref": "Student's Book p. 18-19 (2B) / Teacher's Book p. 41"
+    },
+    {
+      "word": "daughter",
+      "emoji": "👧",
+      "part_of_speech": "noun",
+      "definition_en": "someone's female child",
+      "translation_km": "កូនស្រី",
+      "example_en": "Florence is Ben and Mary's granddaughter.",
+      "tts_text": "daughter. Florence is Ben and Mary's granddaughter.",
+      "audio_url": "./assets/level1_u02/audio/daughter.mp3",
+      "source_ref": "Student's Book p. 18-19 (2B) / Teacher's Book p. 41"
+    },
+    {
+      "word": "parents",
+      "emoji": "👨‍👩‍👧",
+      "part_of_speech": "noun",
+      "definition_en": "a mother and father",
+      "translation_km": "ឪពុកម្តាយ",
+      "example_en": "Nick and Pam are Robbie's parents.",
+      "tts_text": "parents. Nick and Pam are Robbie's parents.",
+      "audio_url": "./assets/level1_u02/audio/parents.mp3",
+      "source_ref": "Teacher's Book p. 40 (2B Ex 4)"
+    },
+    {
+      "word": "minute",
+      "emoji": "⏱️",
+      "part_of_speech": "noun",
+      "definition_en": "a unit of time equal to 60 seconds",
+      "translation_km": "នាទី",
+      "example_en": "How many minutes are in an hour?",
+      "tts_text": "minute. How many minutes are in an hour?",
+      "audio_url": "./assets/level1_u02/audio/minute.mp3",
+      "source_ref": "Student's Book p. 20 (2C Ex 1)"
+    },
+    {
+      "word": "hour",
+      "emoji": "🕐",
+      "part_of_speech": "noun",
+      "definition_en": "a period of 60 minutes",
+      "translation_km": "ម៉ោង",
+      "example_en": "One day is 24 hours.",
+      "tts_text": "hour. One day is 24 hours.",
+      "audio_url": "./assets/level1_u02/audio/hour.mp3",
+      "source_ref": "Student's Book p. 20 (2C) / Workbook p. 12"
+    },
+    {
+      "word": "coffee table",
+      "emoji": "🪑",
+      "part_of_speech": "noun",
+      "definition_en": "a small low table in a living room",
+      "translation_km": "តុតូចនៅបន្ទប់ទទួលភ្ញៀវ",
+      "example_en": "Nick's keys are on the coffee table.",
+      "tts_text": "coffee table. Nick's keys are on the coffee table.",
+      "audio_url": "./assets/level1_u02/audio/coffee_table.mp3",
+      "source_ref": "Teacher's Book p. 44 (2D Ex 3b)"
+    },
+    {
+      "word": "door",
+      "emoji": "🚪",
+      "part_of_speech": "noun",
+      "definition_en": "the thing you open to go into a room or building",
+      "translation_km": "ទ្វារ",
+      "example_en": "Robbie's bag is by the door.",
+      "tts_text": "door. Robbie's bag is by the door.",
+      "audio_url": "./assets/level1_u02/audio/door.mp3",
+      "source_ref": "Teacher's Book p. 44 (2D Ex 3b) / Workbook p. 13"
+    },
+    {
+      "word": "behind",
+      "emoji": "📦",
+      "part_of_speech": "preposition",
+      "definition_en": "at the back of someone or something",
+      "translation_km": "នៅពីក្រោយ",
+      "example_en": "The cat is behind the box.",
+      "tts_text": "behind. The cat is behind the box.",
+      "audio_url": "./assets/level1_u02/audio/behind.mp3",
+      "source_ref": "Student's Book p. 22 (2D) / Teacher's Book p. 44"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "u02_ex01",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the correct word to complete the rule.",
+      "instruction_km": "ជ្រើសរើសពាក្យត្រឹមត្រូវដើម្បីបំពេញក្បួន។",
+      "question": "We put adjectives ___ the verb be (e.g. She's late).",
+      "options": [
+        "before",
+        "after"
+      ],
+      "answer": "after",
+      "hint_en": "Look at the example 'She's late' — 'is' comes first, then 'late'.",
+      "hint_km": "មើលឧទាហរណ៍ 'She's late' — កិរិយាសព្ទ 'is' នៅមុខ គុណនាម 'late' នៅក្រោយ។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_adjectives.webp",
+      "source_ref": "Student's Book p. 16 (2A Ex 2) / Teacher's Book p. 38"
+    },
+    {
+      "id": "u02_ex02",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the correct word to complete the rule.",
+      "instruction_km": "ជ្រើសរើសពាក្យត្រឹមត្រូវដើម្បីបំពេញក្បួន។",
+      "question": "Adjectives ___ plural with plural nouns (e.g. Those are my new shoes).",
+      "options": [
+        "are",
+        "aren't"
+      ],
+      "answer": "aren't",
+      "hint_en": "We say 'new shoes', never 'news shoes'.",
+      "hint_km": "យើងនិយាយថា 'new shoes' មិនបន្ថែម -s លើគុណនាម 'new' ទេ។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_adjectives.webp",
+      "source_ref": "Student's Book p. 16 (2A Ex 2) / Teacher's Book p. 38"
+    },
+    {
+      "id": "u02_ex03",
+      "exercise_type": "true_false",
+      "instruction_en": "Decide if the sentence is correct or incorrect.",
+      "instruction_km": "សម្រេចចិត្តថាតើប្រយោគនេះត្រឹមត្រូវ ឬខុស។",
+      "question": "Is this sentence correct? 'Jo's got two beautifuls children.'",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "False",
+      "hint_en": "Remember that adjectives do not take -s with plural nouns.",
+      "hint_km": "ចងចាំថាគុណនាមមិនបន្ថែម -s ជាមួយនាមពហុវចនៈទេ។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_adjectives.webp",
+      "source_ref": "Workbook p. 10 (2A Ex 2 Q2)"
+    },
+    {
+      "id": "u02_ex04",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Fill in the gap with the correct positive form of have got.",
+      "instruction_km": "បំពេញចន្លោះដោយប្រើទម្រង់ស្របនៃ have got ដែលត្រឹមត្រូវ។",
+      "question": "I ___ an old car.",
+      "options": [
+        "'ve got",
+        "'s got",
+        "haven't got",
+        "hasn't got"
+      ],
+      "answer": "'ve got",
+      "hint_en": "Use 've got with I, you, we, and they.",
+      "hint_km": "ប្រើ 've got ជាមួយ I, you, we និង they។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_have_got.webp",
+      "source_ref": "Student's Book p. 17 (2A Ex 6) / Teacher's Book p. 38"
+    },
+    {
+      "id": "u02_ex05",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Fill in the gap with the correct form of have got.",
+      "instruction_km": "បំពេញចន្លោះដោយប្រើទម្រង់ត្រឹមត្រូវនៃ have got។",
+      "question": "Ben ___ a diary, he's got everything on his mobile these days.",
+      "options": [
+        "hasn't got",
+        "haven't got",
+        "'s got",
+        "'ve got"
+      ],
+      "answer": "hasn't got",
+      "hint_en": "Use the negative form with he (Ben).",
+      "hint_km": "ប្រើទម្រង់បដិសេធជាមួយ he (Ben)។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_have_got.webp",
+      "source_ref": "Student's Book p. 17 (2A Ex 4a)"
+    },
+    {
+      "id": "u02_ex06",
+      "exercise_type": "true_false",
+      "instruction_en": "Decide if the sentence about the Brown family is true or false.",
+      "instruction_km": "សម្រេចចិត្តថាតើប្រយោគអំពីគ្រួសារ Brown នេះពិត ឬមិនពិត។",
+      "question": "Jill is Alan's aunt.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "hint_en": "Check the Brown family tree in Lesson 2B.",
+      "hint_km": "ពិនិត្យមើលតារាងគ្រួសារ Brown ក្នុងមេរៀន 2B។",
+      "visual_aid_img": null,
+      "source_ref": "Student's Book p. 18 (2B Ex 4 Q3) / Teacher's Book p. 40"
+    },
+    {
+      "id": "u02_ex07",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the sentence with the correct possessive 's.",
+      "instruction_km": "ជ្រើសរើសប្រយោគដែលប្រើសញ្ញាកម្មសិទ្ធិ 's បានត្រឹមត្រូវ។",
+      "question": "Which sentence is correct?",
+      "options": [
+        "Mary is Robbie and Florence's grandmother.",
+        "Mary is Robbie's and Florence's grandmother."
+      ],
+      "answer": "Mary is Robbie and Florence's grandmother.",
+      "hint_en": "When there are two names together, put 's after the second name only.",
+      "hint_km": "ពេលមានឈ្មោះពីរជាមួយគ្នា ត្រូវដាក់ 's នៅក្រោយឈ្មោះទីពីរប៉ុណ្ណោះ។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_possessive_s.webp",
+      "source_ref": "Teacher's Book p. 41 (2B Ex 5)"
+    },
+    {
+      "id": "u02_ex08",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Write the possessive name to complete the sentence.",
+      "instruction_km": "សរសេរឈ្មោះដោយប្រើ 's ដើម្បីបំពេញប្រយោគ។",
+      "question": "Greg is ___ husband. (Martina)",
+      "options": null,
+      "answer": "Martina's",
+      "hint_en": "Add 's to the name Martina.",
+      "hint_km": "បន្ថែម 's នៅខាងចុងឈ្មោះ Martina។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_possessive_s.webp",
+      "source_ref": "Student's Book p. 19 (2B Ex 6 Q2) / Teacher's Book p. 41"
+    },
+    {
+      "id": "u02_ex09",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Identify the meaning of 's in the sentence.",
+      "instruction_km": "កំណត់អត្ថន័យនៃ 's នៅក្នុងប្រយោគ។",
+      "question": "In the sentence 'Jill is Pam's sister', what does 's mean?",
+      "options": [
+        "possessive",
+        "is",
+        "has"
+      ],
+      "answer": "possessive",
+      "hint_en": "It shows that Jill is the sister of Pam.",
+      "hint_km": "វាបង្ហាញពីកម្មសិទ្ធិ (Jill គឺជាបងប្អូនស្រីរបស់ Pam)។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_possessive_s.webp",
+      "source_ref": "Teacher's Book p. 45 (Extra Practice 2B Ex 5)"
+    },
+    {
+      "id": "u02_ex10",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Fill in the gap with the correct time word.",
+      "instruction_km": "បំពេញចន្លោះដោយប្រើពាក្យប្រាប់ពេលវេលាដែលត្រឹមត្រូវ។",
+      "question": "One year = 12 ___ = 52 weeks = 365 days.",
+      "options": [
+        "months",
+        "hours",
+        "minutes",
+        "seconds"
+      ],
+      "answer": "months",
+      "hint_en": "There are 12 of these in a year.",
+      "hint_km": "មានចំនួន ១២ នៅក្នុងមួយឆ្នាំ។",
+      "visual_aid_img": null,
+      "source_ref": "Workbook p. 12 (2C Ex 1 Q1)"
+    },
+    {
+      "id": "u02_ex11",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Fill in the gap with the correct time word.",
+      "instruction_km": "បំពេញចន្លោះដោយប្រើពាក្យប្រាប់ពេលវេលាដែលត្រឹមត្រូវ។",
+      "question": "One day = 24 ___ = 1,440 minutes.",
+      "options": [
+        "hours",
+        "weeks",
+        "months",
+        "seconds"
+      ],
+      "answer": "hours",
+      "hint_en": "There are 24 of these in one day.",
+      "hint_km": "មានចំនួន ២៤ នៅក្នុងមួយថ្ងៃ។",
+      "visual_aid_img": null,
+      "source_ref": "Workbook p. 12 (2C Ex 1 Q2)"
+    },
+    {
+      "id": "u02_ex12",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the matching way to say the time.",
+      "instruction_km": "ជ្រើសរើសរបៀបនិយាយម៉ោងដែលត្រូវគ្នា។",
+      "question": "What is another way to say 'quarter past ten'?",
+      "options": [
+        "ten fifteen",
+        "nine forty-five",
+        "ten thirty",
+        "ten ten"
+      ],
+      "answer": "ten fifteen",
+      "hint_en": "A quarter of an hour is 15 minutes.",
+      "hint_km": "ពាក្យ quarter គឺស្មើនឹង ១៥ នាទី។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_time.webp",
+      "source_ref": "Teacher's Book p. 45 (Extra Practice 2C Ex 6b)"
+    },
+    {
+      "id": "u02_ex13",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the correct preposition for the time.",
+      "instruction_km": "ជ្រើសរើសធ្នាក់ត្រឹមត្រូវសម្រាប់ពេលវេលា។",
+      "question": "A: What time is your Spanish class? B: It's ___ four o'clock.",
+      "options": [
+        "at",
+        "on",
+        "from",
+        "to"
+      ],
+      "answer": "at",
+      "hint_en": "Use at with individual clock times.",
+      "hint_km": "ប្រើ at នៅមុខម៉ោងជាក់លាក់។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_time.webp",
+      "source_ref": "Workbook p. 12 (2C Ex 3b) / Teacher's Book p. 42"
+    },
+    {
+      "id": "u02_ex14",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Fill in the gap with to, from, or at.",
+      "instruction_km": "បំពេញចន្លោះដោយប្រើ to, from ឬ at។",
+      "question": "My son's class is ___ seven to nine thirty.",
+      "options": [
+        "from",
+        "at",
+        "to",
+        "in"
+      ],
+      "answer": "from",
+      "hint_en": "Use from ... to for lengths of time.",
+      "hint_km": "ប្រើ from ... to ដើម្បីបង្ហាញរយៈពេលពីម៉ោងមួយទៅម៉ោងមួយ។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_time.webp",
+      "source_ref": "Student's Book p. 20 (2C Ex 5b Q2) / Teacher's Book p. 42"
+    },
+    {
+      "id": "u02_ex15",
+      "exercise_type": "fill_blank",
+      "instruction_en": "Complete the polite response at the cinema.",
+      "instruction_km": "បំពេញពាក្យឆ្លើយតបដ៏គួរសមនៅរោងភាពយន្ត។",
+      "question": "Thank you very much. / You're ___ . Enjoy the film.",
+      "options": null,
+      "answer": "welcome",
+      "hint_en": "We say 'You're welcome' in reply to 'Thank you'.",
+      "hint_km": "យើងនិយាយថា 'You're welcome' ពេលមានគេអរគុណ។",
+      "visual_aid_img": null,
+      "source_ref": "Student's Book p. 21 (2C Ex 11a) / Teacher's Book p. 43"
+    },
+    {
+      "id": "u02_ex16",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the correct preposition of place based on the living room picture.",
+      "instruction_km": "ជ្រើសរើសពាក្យប្រាប់ទីតាំងត្រឹមត្រូវតាមរូបភាពបន្ទប់ទទួលភ្ញៀវ។",
+      "question": "In the Brown family's living room, the DVDs are ___ the TV.",
+      "options": [
+        "in front of",
+        "under",
+        "in",
+        "behind"
+      ],
+      "answer": "in front of",
+      "hint_en": "Look at the DVDs on the floor near the TV stand in Lesson 2D.",
+      "hint_km": "មើលទីតាំងឌីស DVD នៅមុខទូរទស្សន៍ក្នុងមេរៀន 2D។",
+      "visual_aid_img": "./assets/level1_u02/images/grammar_prepositions.webp",
+      "source_ref": "Student's Book p. 22 (2D Ex 3b) / Teacher's Book p. 44"
+    },
+    {
+      "id": "u02_ex17",
+      "exercise_type": "multiple_choice",
+      "instruction_en": "Choose the word that has a schwa /ə/ sound.",
+      "instruction_km": "ជ្រើសរើសពាក្យដែលមានសំឡេង schwa /ə/។",
+      "question": "Which word has a schwa /ə/ sound?",
+      "options": [
+        "computer",
+        "laptop"
+      ],
+      "answer": "computer",
+      "hint_en": "The unstressed 'o' and 'er' in this three-syllable word use the schwa sound.",
+      "hint_km": "ពាក្យដែលមានបីព្យាង្គនេះមានសំឡេងស្រាល /ə/ នៅខាងដើម និងខាងចុង។",
+      "visual_aid_img": null,
+      "source_ref": "Student's Book p. 23 (2D Ex 3a Q5) / Teacher's Book p. 45"
+    }
+  ]
+}
